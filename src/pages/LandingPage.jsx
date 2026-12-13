@@ -2084,6 +2084,7 @@ export default function LandingPage() {
                   <input
                     type="text"
                     required
+                    minLength={3}
                     className="w-full px-4 py-2 border border-secondary-200 dark:border-secondary-200/20 rounded-xl focus:border-primary-500 dark:focus:border-secondary-200 focus:ring-4 focus:ring-primary-500/20 dark:focus:ring-primary-900/30 outline-none transition-all dark:bg-gray-900 dark:text-white"
                     value={signupData.companyName}
                     onChange={(e) =>
@@ -2115,6 +2116,7 @@ export default function LandingPage() {
                   <input
                     type="password"
                     required
+                    minLength={8}
                     className="w-full px-4 py-2 border border-secondary-200 dark:border-secondary-200/20 rounded-xl focus:border-primary-500 dark:focus:border-secondary-200 focus:ring-4 focus:ring-primary-500/20 dark:focus:ring-primary-900/30 outline-none transition-all dark:bg-gray-900 dark:text-white"
                     value={signupData.password}
                     onChange={(e) =>
