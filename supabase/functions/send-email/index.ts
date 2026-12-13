@@ -159,7 +159,7 @@ serve(async (req) => {
   try {
     // 1. Vérifier l'authentification via le JWT Supabase
     const authHeader = req.headers.get("Authorization");
-    console.log("🔑 [Auth] Authorization Header:", authHeader ? `${authHeader.substring(0, 20)}...` : "Absente");
+    
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
       throw new Error("Non authentifié : Header d'autorisation manquant ou mal formé");
     }
