@@ -317,7 +317,7 @@ export default function MembersList({ isReadOnly = false, orgId: propOrgId }) {
 
   const stats = {
     total: members.length,
-    admins: members.filter((m) => m.role === "org_admin").length,
+    admins: members.filter((m) => m.role === "org_admin" || m.role === "super_admin").length,
     students: members.filter((m) => m.role === "student").length,
   };
 
