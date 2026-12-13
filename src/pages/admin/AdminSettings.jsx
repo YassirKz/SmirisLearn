@@ -223,6 +223,21 @@ export default function AdminSettings() {
                 if (error) throw error;
             }
 
+            if (settings.companyEmail !== originalSettings.companyEmail) {
+                const { error: profileEmailErr } = await supabase
+                    .from('profiles')
+                    .update({ email: settings.companyEmail })
+                    .eq('id', user.id);
+
+                if (profileEmailErr) throw profileEmailErr;
+
+                const { error: authEmailErr } = await supabase.auth.updateUser({
+                    email: settings.companyEmail
+                });
+
+                if (authEmailErr) throw authEmailErr;
+            }
+
             // Sauvegarder les préférences (sauf thème)
             localStorage.setItem('sessionTimeout', settings.sessionTimeout);
             localStorage.setItem('emailNotifications', settings.emailNotifications);
@@ -400,16 +415,16 @@ export default function AdminSettings() {
                                     className="dark:bg-gray-700 dark:text-white dark:border-gray-600"
                                 />
 
-                                <div className="bg-secondary-50 dark:bg-gray-700 p-4 rounded-xl">
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Email de l'organisation</p>
-                                    <p className="text-lg font-medium text-gray-800 dark:text-white flex items-center gap-2">
-                                        <Mail className="w-4 h-4 text-primary-500 dark:text-primary-500" />
-                                        {settings.companyEmail}
-                                    </p>
-                                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                        Utilisé pour les communications officielles
-                                    </p>
-                                </div>
+                                <SanitizedInput
+                                    label="Email de l'organisation"
+                                    type="email"
+                                    value={settings.companyEmail}
+                                    onChange={(e) => setSettings({...settings, companyEmail: e.target.value})}
+                                    validate="email"
+                                    required
+                                    disabled={isReadOnly}
+                                    className="dark:bg-gray-700 dark:text-white dark:border-gray-600"
+                                />
 
                                 <SanitizedInput
                                     label="Nom de l'administrateur"
