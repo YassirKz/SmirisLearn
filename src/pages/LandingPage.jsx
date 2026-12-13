@@ -1624,7 +1624,11 @@ export default function LandingPage() {
               délais.
             </p>
 
-            <form onSubmit={handleSubmitContact} className="space-y-6">
+            <form
+              noValidate
+              onSubmit={handleSubmitContact}
+              className="space-y-6"
+            >
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -1635,6 +1639,8 @@ export default function LandingPage() {
                     <input
                       type="text"
                       name="fullName"
+                      required
+                      minLength={2}
                       value={formData.fullName}
                       onChange={handleInputChange}
                       className={`w-full pl-12 pr-4 py-3 bg-white dark:bg-gray-900 border-2 rounded-xl focus:ring-4 outline-none transition-all dark:text-white ${
@@ -1661,6 +1667,7 @@ export default function LandingPage() {
                     <input
                       type="email"
                       name="email"
+                      required
                       value={formData.email}
                       onChange={handleInputChange}
                       className={`w-full pl-12 pr-4 py-3 bg-white dark:bg-gray-900 border-2 rounded-xl focus:ring-4 outline-none transition-all dark:text-white ${
@@ -1708,6 +1715,8 @@ export default function LandingPage() {
                   <textarea
                     name="message"
                     rows="5"
+                    required
+                    minLength={10}
                     value={formData.message}
                     onChange={handleInputChange}
                     className={`w-full pl-12 pr-4 py-3 bg-white dark:bg-gray-900 border-2 rounded-xl focus:ring-4 outline-none transition-all dark:text-white ${
