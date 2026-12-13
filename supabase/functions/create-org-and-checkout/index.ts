@@ -116,6 +116,16 @@ serve(async (req) => {
     const priceId = Deno.env.get('STRIPE_STARTER_PRICE_ID');
     if (!priceId) throw new Error('Stripe price ID not configured');
 
+    const { data: settings, error: settingsError } = await supabase
+      .from('system_settings')
+      .select('trial_days')
+      .eq('id', 1)
+      .maybeSingle();
+    if (settingsError) throw settingsError;
+    const trialDays = Number.isInteger(settings?.trial_days)
+      ? Math.max(0, settings.trial_days)
+      : 14;
+
     // Créer un client Stripe
     const customer = await stripe.customers.create({
       email: adminEmail,
@@ -136,7 +146,7 @@ serve(async (req) => {
       success_url: `${Deno.env.get('FRONTEND_URL')}/admin/settings?session_id={CHECKOUT_SESSION_ID}&new_org=true`,
       cancel_url: `${Deno.env.get('FRONTEND_URL')}/?cancel=true`,
       subscription_data: {
-        trial_period_days: 14,
+        ...(trialDays > 0 ? { trial_period_days: trialDays } : {}),
       },
       metadata: {
         organization_id: newOrg.id,

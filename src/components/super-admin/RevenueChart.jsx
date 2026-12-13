@@ -73,9 +73,8 @@ export default function RevenueChart() {
           }
         } else {
           counts.active++;
+          counts[plan] = (counts[plan] || 0) + 1;
         }
-
-        counts[plan] = (counts[plan] || 0) + 1;
 
         const createdDate = new Date(org.created_at);
         if (
@@ -105,7 +104,7 @@ export default function RevenueChart() {
         },
         {
           name: "Starter",
-          value: (counts.starter || 0) - counts.trial,
+          value: counts.starter || 0,
           color: "#0077b6",
           description: "Plan Starter à 49€/mois",
         },
@@ -113,7 +112,7 @@ export default function RevenueChart() {
           name: "Business",
           value: counts.business,
           color: "#0077b6",
-          description: "Plan Business à 99€/mois",
+          description: "Plan Business sur devis",
         },
       ].filter((item) => item.value > 0);
 
@@ -180,9 +179,9 @@ export default function RevenueChart() {
     );
   };
 
-  const potentialRevenue =
-    (stats.starterCompanies - stats.trialCompanies) * 49 +
-    stats.businessCompanies * 99;
+  // Le plan Business est sur devis : seul le tarif fixe Starter entre dans
+  // cette estimation, et les comptes en essai sont déjà exclus des actifs.
+  const potentialRevenue = stats.starterCompanies * 49;
 
   return (
     <motion.div
@@ -287,7 +286,7 @@ export default function RevenueChart() {
               </span>
             </div>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              💡 Basé sur les tarifs publics (49€ Starter / 99€ Business)
+              💡 Estimation basée sur le tarif Starter (49€/mois). Le plan Business est sur devis.
             </p>
           </div>
 

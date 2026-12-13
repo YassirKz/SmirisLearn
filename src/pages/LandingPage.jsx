@@ -428,7 +428,7 @@ export default function LandingPage() {
     {
       question: "Combien de membres puis-je ajouter ?",
       answer:
-        "Cela dépend de votre plan. Le plan Starter est gratuit jusqu’à 10 membres, Pro jusqu’à 100, et Enterprise est illimité.",
+        "Le plan Gratuit comprend jusqu’à 5 étudiants, le plan Starter jusqu’à 50 étudiants, et le plan Business permet d’accueillir un nombre illimité d’étudiants.",
     },
     {
       question: "Y a-t-il un support technique ?",
@@ -712,7 +712,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="md:hidden bg-white dark:bg-secondary-950 border-t border-secondary-200 dark:border-secondary-200/20 overflow-hidden"
+              className="lg:hidden bg-white dark:bg-secondary-950 border-t border-secondary-200 dark:border-secondary-200/20 overflow-hidden"
             >
               <div className="px-4 py-6 space-y-4">
                 {sections.map(({ id, label }) => (
@@ -878,7 +878,7 @@ export default function LandingPage() {
                     <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform relative" />
                   </button>
                   <span className="text-xs font-medium text-gray-500 ml-2">
-                    ✓ Pas de carte bancaire • ✓ Essai 14 jours
+                    ✓ Plan gratuit disponible • ✓ Sans carte bancaire
                   </span>
                 </div>
 

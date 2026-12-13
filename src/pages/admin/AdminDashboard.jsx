@@ -307,7 +307,7 @@ export default function AdminDashboard() {
                     </span>{" "}
                     est prêt. Vous bénéficiez actuellement d'une{" "}
                     <span className="font-bold text-primary-600 dark:text-primary-400">
-                      période d'essai gratuite de 14 jours
+                      période d'essai gratuite configurée pour votre organisation
                     </span>.
                   </p>
 

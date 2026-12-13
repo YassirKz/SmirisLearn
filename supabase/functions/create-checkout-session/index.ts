@@ -52,6 +52,19 @@ serve(async (req) => {
     const priceId = priceByPlan[plan];
     if (!priceId) throw new Error('Invalid or unavailable plan');
 
+    let trialDays = 0;
+    if (org.plan_type === 'free') {
+      const { data: settings, error: settingsError } = await supabase
+        .from('system_settings')
+        .select('trial_days')
+        .eq('id', 1)
+        .maybeSingle();
+      if (settingsError) throw settingsError;
+      trialDays = Number.isInteger(settings?.trial_days)
+        ? Math.max(0, settings.trial_days)
+        : 14;
+    }
+
     // URL de retour après paiement (admin dashboard par défaut)
     const frontendUrl = Deno.env.get('FRONTEND_URL') || 'http://localhost:5173';
     const resolvedSuccessUrl = `${frontendUrl}/admin/settings?session_id={CHECKOUT_SESSION_ID}&payment=success`;
@@ -78,7 +91,7 @@ serve(async (req) => {
       success_url: resolvedSuccessUrl,
       cancel_url: resolvedCancelUrl,
       subscription_data: {
-        trial_period_days: org.plan_type === 'free' ? 14 : undefined,
+        ...(trialDays > 0 ? { trial_period_days: trialDays } : {}),
         metadata: { 
             organization_id: profile.organization_id,
             plan_type: plan

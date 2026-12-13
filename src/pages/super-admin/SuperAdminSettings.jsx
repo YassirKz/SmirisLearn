@@ -199,7 +199,7 @@ export default function SuperAdminSettings() {
 
             if (data) {
                 setPlatformConfig({
-                    trial_days: data.trial_days || 14,
+                    trial_days: data.trial_days ?? 14,
                     allow_registration: data.allow_registration ?? true,
                     maintenance_mode: data.maintenance_mode ?? false,
                     max_file_size: data.max_file_size || 500,
