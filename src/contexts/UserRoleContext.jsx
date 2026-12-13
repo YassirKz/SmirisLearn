@@ -20,6 +20,7 @@ export const UserRoleProvider = ({ children }) => {
   const [subscriptionStatus, setSubscriptionStatus] = useState(null);
   const [isAdminAccess, setIsAdminAccess] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const lastFetchedUserId = React.useRef(null);
   const hasAttemptedSync = React.useRef(false);
 
@@ -27,7 +28,9 @@ export const UserRoleProvider = ({ children }) => {
     if (!user) {
       setRole(null);
       setOrganizationId(null);
+      setSubscriptionStatus(null);
       setIsAdminAccess(false);
+      setError(null);
       setLoading(false);
       return;
     }
@@ -50,6 +53,7 @@ export const UserRoleProvider = ({ children }) => {
         .maybeSingle();
 
       if (error) throw error;
+      if (!profile) throw new Error("Profil utilisateur introuvable");
 
       const finalRole = profile?.role || "student";
       const finalOrgId = profile?.organization_id;
@@ -82,6 +86,7 @@ export const UserRoleProvider = ({ children }) => {
       setOrganizationId(finalOrgId);
       setSubscriptionStatus(profile?.organizations?.subscription_status || null);
       setIsAdminAccess(["super_admin", "org_admin"].includes(finalRole));
+      setError(null);
 
       logger.debug("[UserRoleContext] Rôle récupéré", { role: finalRole, organizationId: finalOrgId });
 
@@ -89,7 +94,11 @@ export const UserRoleProvider = ({ children }) => {
       return { role: finalRole, organizationId: finalOrgId };
     } catch (err) {
       logger.error("Error fetching role data:", err);
-      setRole("student");
+      setRole(null);
+      setOrganizationId(null);
+      setSubscriptionStatus(null);
+      setIsAdminAccess(false);
+      setError("Impossible de vérifier votre rôle. Veuillez actualiser la page.");
       return { role: "student", organizationId: null };
     } finally {
       // Toujours relacher le loading (ne bloque que le premier chargement)
@@ -104,13 +113,14 @@ export const UserRoleProvider = ({ children }) => {
   const value = useMemo(
     () => ({
       role,
+      error,
       organizationId,
       subscriptionStatus,
       isAdminAccess,
       loading,
       refreshRole: fetchRoleData,
     }),
-    [role, organizationId, subscriptionStatus, isAdminAccess, loading, fetchRoleData],
+    [role, error, organizationId, subscriptionStatus, isAdminAccess, loading, fetchRoleData],
   );
 
   return (
