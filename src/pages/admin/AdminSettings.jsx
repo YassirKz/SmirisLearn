@@ -18,6 +18,7 @@ import { useToast } from '../../hooks/useToast';
 import { useOwnerOrg } from '../../hooks/useOwnerOrg';
 import { untrusted, escapeText } from '../../utils/security';
 import SanitizedInput from '../../components/ui/SanitizedInput';
+import { getOrganizationPlanLabel, normalizeOrganizationPlan } from '../../utils/organizationPlan';
 export default function AdminSettings() {
     const { user } = useAuth();
     const { role } = useUserRole();
@@ -580,7 +581,7 @@ export default function AdminSettings() {
                                         <div>
                                             <p className="text-sm text-gray-500 dark:text-gray-400 leading-tight">Plan actuel</p>
                                             <p className="text-xl font-bold text-gray-800 dark:text-white capitalize">
-                                                {orgData.plan_type === 'free' ? 'Gratuit' : orgData.plan_type}
+                                                {getOrganizationPlanLabel(orgData.plan_type)}
                                             </p>
                                         </div>
                                     </div>
@@ -597,7 +598,7 @@ export default function AdminSettings() {
 
                                 {/* Actions Billing */}
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    { (orgData.plan_type === 'free' || orgData.subscription_status === 'trial') ? (
+                                    { (normalizeOrganizationPlan(orgData.plan_type) === 'free' || orgData.subscription_status === 'trial') ? (
                                         <button
                                             onClick={() => {
                                                 console.log('💳 Tentative Payement - Price ID:', import.meta.env.VITE_STRIPE_STARTER_PRICE_ID);

@@ -117,6 +117,7 @@ export default function EditCompanyModal({ isOpen, onClose, company, onSuccess }
                                             <option value="free">Gratuit</option>
                                             <option value="starter">Starter</option>
                                             <option value="business">Business</option>
+                                            <option value="unlimited">Unlimited</option>
                                         </select>
                                     </div>
 

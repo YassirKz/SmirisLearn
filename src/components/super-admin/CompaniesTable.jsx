@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import CreateCompanyModal from './CreateCompanyModal';
 import EditCompanyModal from './EditCompanyModal';
+import { getOrganizationPlanLabel, normalizeOrganizationPlan } from '../../utils/organizationPlan';
 
 export default function CompaniesTable() {
     const navigate = useNavigate();
@@ -37,7 +38,9 @@ export default function CompaniesTable() {
                 countQuery = countQuery.ilike('name', `%${searchTerm}%`);
             }
             if (selectedPlan !== 'all') {
-                countQuery = countQuery.eq('plan_type', selectedPlan);
+                countQuery = selectedPlan === 'free'
+                    ? countQuery.or('plan_type.eq.free,plan_type.is.null')
+                    : countQuery.eq('plan_type', selectedPlan);
             }
 
             const { count: totalCount, error: countError } = await countQuery;
@@ -54,7 +57,9 @@ export default function CompaniesTable() {
                 dataQuery = dataQuery.ilike('name', `%${searchTerm}%`);
             }
             if (selectedPlan !== 'all') {
-                dataQuery = dataQuery.eq('plan_type', selectedPlan);
+                dataQuery = selectedPlan === 'free'
+                    ? dataQuery.or('plan_type.eq.free,plan_type.is.null')
+                    : dataQuery.eq('plan_type', selectedPlan);
             }
 
             const from = (page - 1) * itemsPerPage;
@@ -109,18 +114,14 @@ export default function CompaniesTable() {
         const plans = {
             free: 'bg-white/50 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-secondary-200 dark:border-secondary-200/20',
             starter: 'bg-secondary-50/80 dark:bg-primary-900/40 text-secondary-900 dark:text-primary-300 border border-secondary-200/50 dark:border-primary-800/30',
-            business: 'bg-accent-50/80 dark:bg-accent-900/40 text-accent-700 dark:text-accent-300 border border-accent-200/50 dark:border-accent-800/30'
+            business: 'bg-accent-50/80 dark:bg-accent-900/40 text-accent-700 dark:text-accent-300 border border-accent-200/50 dark:border-accent-800/30',
+            unlimited: 'bg-violet-50/80 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 border border-violet-200/50 dark:border-violet-800/30'
         };
-        return plans[plan] || plans.free;
+        return plans[normalizeOrganizationPlan(plan)] || plans.business;
     };
 
     const getPlanLabel = (plan) => {
-        const labels = {
-            free: "Gratuit",
-            starter: "Starter",
-            business: "Business"
-        };
-        return labels[plan] || "Gratuit";
+        return getOrganizationPlanLabel(plan);
     };
 
     const formatDate = (dateString) => {
@@ -195,7 +196,8 @@ export default function CompaniesTable() {
                                                 { value: 'all', label: 'Filtrer par plan' },
                                                 { value: 'free', label: 'Gratuit' },
                                                 { value: 'starter', label: 'Starter' },
-                                                { value: 'business', label: 'Business' }
+                                                { value: 'business', label: 'Business' },
+                                                { value: 'unlimited', label: 'Unlimited' }
                                             ].map((plan) => (
                                                 <button
                                                     key={plan.value}
